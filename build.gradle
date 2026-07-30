@@ -56,7 +56,7 @@ configure(subprojects) {
 }
 
 subprojects {
-  version = "$projectVersion"
+  version = "0.0.1"
   ext.appName = 'RoninGame'
   repositories {
     mavenCentral()

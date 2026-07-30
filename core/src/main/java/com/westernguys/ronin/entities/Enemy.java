@@ -281,6 +281,21 @@ public class Enemy {
         isVulnerable = true;
     }
 
+    public void pushAwayFrom(float pusherCenterX, float amount, Array<Rectangle> collisionRects) {
+        if (isDead) return;
+        float centerX = x + WIDTH / 2f;
+        float direction = centerX < pusherCenterX ? -1 : 1;
+        float newX = x + direction * amount;
+
+        Rectangle testBounds = new Rectangle(newX, y, WIDTH, HEIGHT);
+        for (Rectangle rect : collisionRects) {
+            if (testBounds.overlaps(rect)) {
+                return; // divara doğru itələnə bilməz
+            }
+        }
+        x = newX;
+    }
+
     public void assassinate() {
         if (isDead) return;
         isDead = true;

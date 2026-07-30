@@ -21,6 +21,8 @@ public class EntityManager {
             enemy.update(delta, player.getX(), player.getY(), collisionRects);
         }
 
+        resolvePlayerPush(delta, player, collisionRects);
+
         if (player.consumeThrowJustStarted()) {
             float facing = player.isFacingRight() ? 1 : -1;
             shurikens.add(new Shuriken(player.getX() + 16, player.getY() + 16, facing));
@@ -60,6 +62,39 @@ public class EntityManager {
 
     public Array<Shuriken> getShurikens() {
         return shurikens;
+    }
+
+    private static final float ENEMY_PUSH_SPEED = 200f; // px/saniyə — yumşaq, tədricən itələmə
+    private static final float LANDING_TOLERANCE = 14f; // ayağın enemy başının nə qədər aşağısına qədər "üstdən" sayılır
+
+    private void resolvePlayerPush(float delta, Player player, Array<Rectangle> collisionRects) {
+        if (player.isWallGrabbing()) return; // wall-grab/mantle zamanı toxunmuruq
+
+        for (Enemy e : enemies) {
+            if (e.isDead()) continue;
+            Rectangle pBounds = player.getBounds();
+            Rectangle eBounds = e.getBounds();
+            if (!pBounds.overlaps(eBounds)) continue;
+
+            float playerCenterX = pBounds.x + pBounds.width / 2f;
+            float playerBottom = pBounds.y;
+            float enemyTop = eBounds.y + eBounds.height;
+
+            // Overlap nisbəti əvəzinə, ayaq-baş mövqeyinə baxırıq — sürətli düşmələrdə
+            // (böyük delta/velocity) daha etibarlıdır, "tunelləmə" olmur
+            boolean landingFromAbove = !player.isOnGround() && playerBottom >= enemyTop - LANDING_TOLERANCE;
+
+            if (landingFromAbove) {
+                float overlapX = Math.min(pBounds.x + pBounds.width, eBounds.x + eBounds.width)
+                    - Math.max(pBounds.x, eBounds.x);
+                float pushAmount = Math.min(overlapX, ENEMY_PUSH_SPEED * delta);
+                e.pushAwayFrom(playerCenterX, pushAmount, collisionRects);
+                player.preventSinkingInto(enemyTop);
+            } else {
+                // Yandan toqquşma (yerdə ya da havada) — enemy divar kimi bloklayır
+                player.blockHorizontally(eBounds);
+            }
+        }
     }
 
     public void dispose() {
