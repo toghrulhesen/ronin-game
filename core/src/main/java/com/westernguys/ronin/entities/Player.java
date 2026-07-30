@@ -636,10 +636,28 @@ public class Player {
         return false;
     }
 
+    public void blockHorizontally(Rectangle enemyBounds) {
+        float playerCenterX = x + WIDTH / 2f;
+        float enemyCenterX = enemyBounds.x + enemyBounds.width / 2f;
+        if (playerCenterX < enemyCenterX) {
+            x = enemyBounds.x - WIDTH;
+        } else {
+            x = enemyBounds.x + enemyBounds.width;
+        }
+    }
+
+    public void preventSinkingInto(float surfaceY) {
+        // Player enemy-nin başının altına "batmasın" deyə, ayağını enemy-nin başı
+        // səviyyəsində saxlayırıq (isOnGround-a toxunmuruq ki, plunge-assassinate şərti pozulmasın)
+        if (y < surfaceY) {
+            y = surfaceY;
+        }
+    }
+
     public Rectangle getLedgeAssassinateBounds() {
         // Wall-grab zamanı, başının üstündəki blokun sahəsi (düşmən orada dayanırsa tutulur)
-        float zoneWidth = 40;
-        float zoneHeight = 50;
+        float zoneWidth = 32;
+        float zoneHeight = 32;
         float zoneX = x + (WIDTH - zoneWidth) / 2f;
         float zoneY = y + HEIGHT;
         return new Rectangle(zoneX, zoneY, zoneWidth, zoneHeight);

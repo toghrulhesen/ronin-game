@@ -134,12 +134,6 @@ public class GameScreen implements Screen {
 
         player.update(delta, collisionRects);
 
-        // Dünyadan/xəritədən çölə (aşağıya) düşərsə, dərhal öl
-        float voidDeathY = -300;
-        if (player.getY() < voidDeathY) {
-            player.killInstantly();
-        }
-
         entityManager.updateAll(delta, player, collisionRects);
 
         // Kamera Player-i yumşaq şəkildə izləsin
