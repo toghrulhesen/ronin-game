@@ -136,6 +136,11 @@ public class GameScreen implements Screen {
 
         entityManager.updateAll(delta, player, collisionRects);
 
+        // Assassinate hədəfini, bu frame-in SON (itələmə/düzəlişdən sonrakı) mövqeyinə görə hesablayırıq
+        combatSystem.prepareFrame(delta, player, entityManager);
+
+        // Kamera Player-i yumşaq şəkildə izləsin
+
         // Kamera Player-i yumşaq şəkildə izləsin
         float targetX = player.getX() + 16;
         float targetY = player.getY() + 16;
